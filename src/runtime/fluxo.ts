@@ -367,12 +367,17 @@ async function principal(): Promise<void> {
   };
 
   let falhou = false;
+  let ultima: Sessao | undefined;
   for (const p of entrada.passos) {
     const comeco = Date.now();
     emitir({ tipo: 'passo_inicio', n: p.n, descricao: descrever(p), criterio: p.criterio, etapa: p.etapa });
     let s: Sessao | undefined;
     try {
-      s = await sessaoDe(p.como);
+      // Passo que não mexe na tela e não diz "como" fica na última tela aberta,
+      // em vez de abrir um navegador vazio (quadro em branco e vídeo sobrando).
+      const semTela = (p.acao === 'conferir_manual' || p.acao === 'esperar_ms') && p.como === undefined;
+      s = semTela && ultima ? ultima : await sessaoDe(p.como);
+      ultima = s;
       const guardou = await executarPasso(s, p);
       emitir({ tipo: 'passo_ok', n: p.n, ms: Date.now() - comeco, ...(guardou ? { guardou } : {}) });
       if (entrada.aoVivo) {

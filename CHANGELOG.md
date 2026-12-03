@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13 (2026-12-03)
+
+- Ao vivo: o passo "conferir à mão" (e "esperar_ms") sem `como:` fica na última tela aberta. Antes ele abria um navegador vazio, e o painel terminava com a tela em branco e um vídeo vazio a mais.
+
 ## 0.1.12 (2026-12-03)
 
 - Windows: remover a cópia da branch apagava o conteúdo do `node_modules` do projeto quando as dependências eram reaproveitadas. O link agora é solto antes de remover a cópia.

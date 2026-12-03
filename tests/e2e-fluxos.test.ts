@@ -206,6 +206,7 @@ test('navegador de verdade: fluxos novos do passo a passo', { skip: !pw && 'defi
     assert.equal(por['C-10'].resultado, 'passou', JSON.stringify(por['C-10'].falha ?? por['C-10'].motivo));
     assert.deepEqual(por['C-10'].pendencias, ['O PDF do orçamento sai com a logo da marmoraria']);
     assert.ok(existsSync(join(por['C-10'].pasta, 'tentativa-1', 'trace-cliente.zip')), 'cada pessoa tem o seu trace');
+    assert.ok(!existsSync(join(por['C-10'].pasta, 'tentativa-1', 'trace-visitante.zip')), 'conferir à mão fica na última tela, sem abrir navegador vazio');
     // tela de celular
     assert.equal(por['C-11'].resultado, 'passou', JSON.stringify(por['C-11'].falha));
     // link que chegou por e-mail
