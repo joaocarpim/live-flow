@@ -72,7 +72,7 @@ test('com "iniciar", sobe a branch numa cópia isolada e testa o código dela', 
   assert.equal(r!.resultado, 'passou');
   assert.match(visto, /aprovacao/, 'o app no ar era o da branch, não o da main');
   assert.equal(r!.sha?.length, 40);
-  assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n'), ['C-01-1'], 'banco zerado antes da tentativa');
+  assert.deepEqual(readFileSync(log, 'utf8').trim().split(/\s+/), ['C-01-1'], 'banco zerado antes da tentativa');
   const tipos = readFileSync(join(pasta, 'events.ndjson'), 'utf8').trim().split('\n').map((l) => JSON.parse(l).tipo);
   for (const t of ['execucao_inicio', 'copia_pronta', 'app_no_ar', 'tentativa', 'card_fim', 'execucao_fim']) assert.ok(tipos.includes(t), t);
   assert.ok(existsSync(join(pasta, 'resultado.json')));
@@ -86,7 +86,7 @@ test('falha só é confirmada depois de 3 tentativas, com banco zerado em cada u
   assert.equal(r!.certeza, 'confirmado');
   assert.equal(r!.tentativas, 3);
   assert.equal(r!.falha!.passo, 2);
-  assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n'), ['C-01-1', 'C-01-2', 'C-01-3']);
+  assert.deepEqual(readFileSync(log, 'utf8').trim().split(/\s+/), ['C-01-1', 'C-01-2', 'C-01-3']);
 });
 
 test('falha que some numa repetição vira instável, não falha', async () => {

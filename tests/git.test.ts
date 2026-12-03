@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { arquivosMudados, criarCopia, listarBranches, refSegura } from '../src/git.ts';
+import { arquivosMudados, criarCopia, git, listarBranches, refSegura } from '../src/git.ts';
+import { prepararCopia } from '../src/executar.ts';
 import { alvosDasBranches } from '../src/fontes.ts';
 import { lerArtefato } from '../src/artefato.ts';
 import { repoDeTeste } from './ajuda.ts';
@@ -52,6 +53,21 @@ test('cópia isolada tem o código da branch e some depois', async () => {
   assert.match(readFileSync(join(repo, 'app.mjs'), 'utf8'), /base/, 'o checkout da pessoa não muda');
   await c.remover();
   assert.equal(existsSync(c.dir), false);
+});
+
+test('remover a cópia não apaga o node_modules original que ela reaproveitou', async () => {
+  const { repo } = repoDeTeste();
+  await git(repo, ['config', 'core.autocrlf', 'false']);
+  writeFileSync(join(repo, 'package-lock.json'), '{}');
+  await git(repo, ['add', 'package-lock.json']);
+  await git(repo, ['-c', 'user.name=t', '-c', 'user.email=t@local', 'commit', '-qm', 'lock']);
+  mkdirSync(join(repo, 'node_modules', 'dep'), { recursive: true });
+  writeFileSync(join(repo, 'node_modules', 'dep', 'index.js'), 'fica');
+  const copia = await criarCopia(repo, 'HEAD');
+  assert.equal(await prepararCopia(repo, copia.dir, undefined, true), 'reaproveitadas');
+  await copia.remover();
+  assert.equal(existsSync(copia.dir), false);
+  assert.equal(readFileSync(join(repo, 'node_modules', 'dep', 'index.js'), 'utf8'), 'fica');
 });
 
 test('nomes de branch perigosos são recusados', () => {

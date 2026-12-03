@@ -20,7 +20,7 @@ const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 
 // App da marmoraria em miniatura: técnico cria orçamento e envia foto; cliente aceita pelo link.
 const APP = (botaoAceite: string) => String.raw`import { createServer } from 'node:http';
-const MAILPIT = process.env.MAILPIT;
+const MAILPIT = process.argv[3];
 const pg = (c) => '<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width"></head><body>' + c + '</body></html>';
 const quem = (req) => (/usuario=([^;]+)/.exec(req.headers.cookie || '') || [])[1];
 const corpo = (req) => new Promise((ok) => { let d = ''; req.on('data', (c) => d += c); req.on('end', () => ok(d)); });
@@ -70,7 +70,7 @@ const CARDS = (mailpit: string) => `versao: 1
 sistema:
   url: http://127.0.0.1:{{porta}}
   permitidos: [127.0.0.1]
-  iniciar: MAILPIT=${mailpit} node app.mjs {{porta}}
+  iniciar: node app.mjs {{porta}} ${mailpit}
   saude: /login
   email: { mailpit: "${mailpit}" }
 contas:

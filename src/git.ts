@@ -2,7 +2,7 @@
 // Sempre execFile com lista de argumentos: nada passa por shell.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdtemp } from 'node:fs/promises';
+import { lstat, mkdtemp, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -105,6 +105,12 @@ export async function criarCopia(repo: string, ref: string): Promise<{ dir: stri
     dir,
     sha,
     remover: async () => {
+      // node_modules reaproveitado é um link para o original. No Windows o git entra nele e apaga os arquivos
+      // de verdade: solta o link antes. Se não der para soltar, a cópia fica (melhor que apagar o original).
+      const ligacao = join(dir, 'node_modules');
+      if ((await lstat(ligacao).catch(() => null))?.isSymbolicLink()) {
+        if (!(await unlink(ligacao).then(() => true, () => false))) return;
+      }
       await git(repo, ['worktree', 'remove', '--force', dir]).catch(() => undefined);
     },
   };

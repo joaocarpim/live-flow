@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.12 (2026-12-03)
+
+- Windows: remover a cópia da branch apagava o conteúdo do `node_modules` do projeto quando as dependências eram reaproveitadas. O link agora é solto antes de remover a cópia.
+- Testes ajustados para rodar também no Windows.
+- Extensão: removido o evento de ativação que o VS Code já gera sozinho.
+
 ## 0.1.11 (2026-11-25)
 
 - Site do liveflow em `site/`, publicado no GitHub Pages (https://joaocarpim.github.io/live-flow/): o que ele faz, como funciona, prints e os três jeitos de instalar (VS Code, terminal e CI, Claude Code). A extensão aponta para ele como página inicial.
